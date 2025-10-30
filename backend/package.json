@@ -1,0 +1,12 @@
+{
+    "name": "backend",
+    "version": "1.0.0",
+    "scripts":{
+        "start": "node sesrver.js"
+    },
+    "dependencies": {
+        "experss": "^4.18.2",
+        "pg": "^8.8.0",
+        "cors": "^2.8.5"
+    }
+}

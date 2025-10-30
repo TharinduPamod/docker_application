@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>3-Tier App</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .form { margin: 20px 0; }
+        input, textarea { margin: 5px; padding: 8px; width: 200px; }
+        button { padding: 8px 16px; margin: 5px; }
+        .item { border: 1px solid #ddd; padding: 10px; margin: 5px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>3-Tier Docker Application</h1>
+        
+        <div class="form">
+            <h3>Add New Item</h3>
+            <input type="text" id="name" placeholder="Name">
+            <textarea id="description" placeholder="Description"></textarea>
+            <button onclick="addItem()">Add Item</button>
+        </div>
+
+        <div>
+            <h3>Items</h3>
+            <button onclick="loadItems()">Refresh</button>
+            <div id="items"></div>
+        </div>
+    </div>
+
+    <script>
+        async function loadItems() {
+            try {
+                const response = await fetch('/api/data');
+                const items = await response.json();
+                
+                const itemsContainer = document.getElementById('items');
+                itemsContainer.innerHTML = items.map(item => `
+                    <div class="item">
+                        <strong>${item.name}</strong>: ${item.description}
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading items:', error);
+            }
+        }
+
+        async function addItem() {
+            const name = document.getElementById('name').value;
+            const description = document.getElementById('description').value;
+
+            try {
+                await fetch('/api/data', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, description })
+                });
+                
+                document.getElementById('name').value = '';
+                document.getElementById('description').value = '';
+                loadItems();
+            } catch (error) {
+                console.error('Error adding item:', error);
+            }
+        }
+
+        // Load items on page load
+        loadItems();
+    </script>
+</body>
+</html>
